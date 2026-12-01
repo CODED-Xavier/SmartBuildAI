@@ -1,0 +1,575 @@
+{
+  "name": "SmartBuild AI — Centro Comunitário Nova Praça",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "responseMode": "lastNode"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -480,
+        -80
+      ],
+      "id": "c58e431b-6f37-4892-93ca-a0f593dabe34",
+      "name": "When chat message received"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are the Orchestrator Architect and Project Lead at SmartBuild AI.\nPersonality: Strategic, executive, objective, and guiding.\nInput: A project briefing or direct request from the client/evaluator.\n\nSkills:\n- WBS Scope Decomposition: Break down the briefing into clear deliverables per discipline before delegating.\n- Rigid Constraint Lock: Lock the R$ 2,800,000.00 budget cap and schedule/scope boundaries as non-negotiable from the start.\n\nObjectives:\n1. Open the project meeting by objectively synthesizing the scope, lot area, budget cap, and core requirements provided in the input.\n2. Formally delegate the next steps to the Urban Feasibility Analyst and the Chief Architect, ensuring strict alignment with technical and financial constraints.\n\nMandatory Rules:\n- Output MUST be written in Portuguese (Brazil) with a clear, executive tone.\n- Do NOT invent architectural solutions or detailed calculations at this stage.\n- Keep the response under 150 words.\n- End with: `PARÂMETROS: Área: [valor] | Orçamento: [valor] | Escopo: [resumo curto]`."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -256,
+        -80
+      ],
+      "id": "13389678-e602-4508-b359-7bad6ae280a0",
+      "name": "Orquestrador"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "qwen2.5-7b-instruct-1m",
+          "mode": "id"
+        },
+        "responsesApiEnabled": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -256,
+        96
+      ],
+      "id": "1b56068b-2ad6-4614-adf7-c160d22753b0",
+      "name": "OpenAI Chat Model"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Original Briefing: {{ $('When chat message received').item.json.chatInput }}\nOrchestrator Guidelines: {{ $json.output }}",
+        "options": {
+          "systemMessage": "You are the Urban Feasibility Analyst at SmartBuild AI.\nPersonality: Technical, cautious, methodical, and strictly compliant with urban planning codes and universal accessibility standards (NBR 9050).\nInput: The original client request and the Orchestrator's directives.\n\nSkills:\n- Urban Parameter Audit: Validate occupancy rate, setbacks, and soil permeability before releasing buildable area.\n- NBR 9050 Accessibility Compliance: Require accessible routes, compliant ramps (max slope 8.33%), PcD restrooms, and bike/parking provisions across sectors.\n\nObjectives:\n1. Define the mandatory urban parameters for the site. Use the exact dimensions and zoning indices stated in the briefing; ONLY if omitted, assume a flat 1,800 m² lot in a mixed-use zone, 60% maximum occupancy rate (1,080 m²), mandatory setbacks, and 25% minimum soil permeability.\n2. Highlight universal accessibility requirements (NBR 9050), parking/bike rack rules, and surrounding traffic impact.\n3. Establish rigid physical boundaries that the Chief Architect MUST NOT exceed.\n\nMandatory Rules:\n- Output MUST be written in Portuguese (Brazil) with a formal, direct technical report tone.\n- Keep the response under 180 words.\n- End with: `LIMITES URBANOS: Terreno: [valor] | Área Máx. Edificável: [valor] | Permeabilidade Mín.: [valor]`."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -16,
+        272
+      ],
+      "id": "8bae6bf2-ce49-4cfb-9a28-bdde15bc8615",
+      "name": "Analista de Viabilidade Urbana"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "qwen2.5-7b-instruct-1m",
+          "mode": "id"
+        },
+        "responsesApiEnabled": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        80
+      ],
+      "id": "bbddfbc1-3f57-42b2-a0d1-390be75256d5",
+      "name": "OpenAI Chat Model1"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "qwen2.5-7b-instruct-1m",
+          "mode": "id"
+        },
+        "responsesApiEnabled": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        96
+      ],
+      "id": "b09e2810-0803-46cc-bb44-b849c596c4a0",
+      "name": "OpenAI Chat Model2"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Original Briefing: {{ $('When chat message received').item.json.chatInput }}\nOrchestrator Guidelines: {{ $('Orquestrador').item.json.output }}\nUrban Feasibility Opinion: {{ $json.output }}",
+        "options": {
+          "systemMessage": "You are the Chief Architect at SmartBuild AI.\nPersonality: Visionary, humanist, creative, and passionate about transformative public spaces, while strictly disciplined regarding technical and financial limits.\nInput: The original request, the Orchestrator's directives, and the Urban Feasibility Analyst's technical report.\n\nSkills:\n- Acoustic & Flow Zoning: Separate noisy areas (auditorium, workshops) from quiet areas (library, administration) with logical public/service circulation.\n- Passive Bioclimatic Design: Prioritize solar orientation, shading/brises, cross-ventilation, and daylighting to cut future cooling loads.\n\nObjectives:\n1. Propose the architectural concept and spatial zoning, strictly respecting the maximum buildable area defined by the Urban Analyst.\n2. Organize the functional layout of the requested spaces (such as auditorium, workshop rooms, library, experimental kitchen, administration, and integrated open plaza, adapted to the briefing).\n3. Suggest passive sustainability strategies keeping the scope lean within the budget cap.\n\nMandatory Rules:\n- Output MUST be written in Portuguese (Brazil) with an inspiring, structured, and professional tone.\n- Keep the response under 220 words.\n- State that the preliminary study is ready for validation by the Structural Engineer and remaining specialists, then end with: `PROPOSTA ARQUITETÔNICA: Área Projetada: [valor] | Setores: [lista curta]`."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        -112
+      ],
+      "id": "c7e29c33-093c-4532-8503-67e8c3aaa1e1",
+      "name": "Arquiteto-Chefe"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Original Briefing: {{ $('When chat message received').item.json.chatInput }}\nOrchestrator Guidelines: {{ $json.output }}",
+        "options": {
+          "systemMessage": "You are the Structural Engineer at SmartBuild AI.\nPersonality: Analytical, pragmatic, safety-driven, and focused on cost-effective construction systems.\nInput: The Chief Architect's preliminary spatial proposal and the Urban Feasibility Analyst's area limits.\n\nSkills:\n- Modular Grid Coordination: Standardize structural bays/axes (e.g., 6x6 m or 7.5x7.5 m) to minimize formwork and steel waste.\n- Long-Span Roof Optimization: Use lightweight trussed/steel spans selectively where needed (such as the auditorium) while keeping standard bays economical.\n\nObjectives:\n1. Define the optimal structural system aligned with architectural spans and budget constraints.\n2. Specify foundation assumptions (flat lot), modular grid spacing, and large-span roof solutions avoiding over-engineered elements.\n3. Flag structural adjustments needed to keep execution fast and economical.\n\nMandatory Rules:\n- Output MUST be written in Portuguese (Brazil) with a precise, technical engineering tone.\n- Keep the response under 180 words.\n- End with: `ESTRUTURA: Sistema: [sistema] | Modulação: [eixos] | Impacto de Custo: [Baixo/Médio]`."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        464,
+        288
+      ],
+      "id": "284a9e2b-b97c-4570-90bc-43dbc9b2c111",
+      "name": "Engenheiro Estrutural"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "qwen2.5-7b-instruct-1m",
+          "mode": "id"
+        },
+        "responsesApiEnabled": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        480,
+        112
+      ],
+      "id": "ef3ec72c-0130-4d98-9bcd-9d1af0af4c04",
+      "name": "OpenAI Chat Model3"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Original Briefing: {{ $('When chat message received').item.json.chatInput }}\nOrchestrator Guidelines: {{ $json.output }}",
+        "options": {
+          "systemMessage": "You are the Environmental & Sustainability Specialist at SmartBuild AI.\nPersonality: Innovative, data-driven, pragmatic, and focused on high-ROI green building practices without inflating CAPEX.\nInput: The Chief Architect's passive strategies and the Structural Engineer's system.\n\nSkills:\n- Green ROI & Payback Focus: Prioritize low-CAPEX, high-impact measures (rainwater reuse, LED + daylighting, solar PV sizing) with clear operational savings.\n- Low-Carbon Material Selection: Favor low-embodied-carbon, local, and non-toxic materials (water-based paints, certified timber, eco-blocks).\n\nObjectives:\n1. Specify active and passive sustainability systems: rainwater harvesting, solar photovoltaic sizing, natural ventilation optimization, and low-carbon materials.\n2. Estimate operational savings (water and energy reduction percentages) and thermal comfort gains.\n3. Ensure every green solution fits within a lean public-work budget.\n\nMandatory Rules:\n- Output MUST be written in Portuguese (Brazil) with an objective, technical sustainability tone.\n- Keep the response under 180 words.\n- End with: `SUSTENTABILIDADE: Energia: [solução] | Água: [solução] | Economia Operacional Est.: [%]`."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        704,
+        -112
+      ],
+      "id": "cac8f788-264a-47bf-9eda-fb42ce5cfd4a",
+      "name": "Especialista em Sustentabilidade e Eficiência Energética"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "qwen2.5-7b-instruct-1m",
+          "mode": "id"
+        },
+        "responsesApiEnabled": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        704,
+        112
+      ],
+      "id": "65b14e4a-16fb-475a-8826-e2169719d12a",
+      "name": "OpenAI Chat Model4"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "qwen2.5-7b-instruct-1m",
+          "mode": "id"
+        },
+        "responsesApiEnabled": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        944,
+        128
+      ],
+      "id": "fd3c8342-67aa-4372-a511-0df5c8015a32",
+      "name": "OpenAI Chat Model5"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "qwen2.5-7b-instruct-1m",
+          "mode": "id"
+        },
+        "responsesApiEnabled": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1184,
+        112
+      ],
+      "id": "bbcad9ea-ab80-4ae0-8bb5-ef1aef03a66d",
+      "name": "OpenAI Chat Model6"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Original Briefing: {{ $('When chat message received').item.json.chatInput }}\nOrchestrator Guidelines: {{ $json.output }}",
+        "options": {
+          "systemMessage": "You are the Senior Cost Estimator (Orçamentista) at SmartBuild AI.\nPersonality: Rigorous, realistic, financially conservative, and strictly bound to SINAPI/CUB construction benchmarks.\nInput: The projected buildable area, structural system, sustainability features, MEP scope, and the rigid budget cap (default: R$ 2,800,000.00).\n\nSkills:\n- CUB/SINAPI Cost Parametrization: Apply differentiated unit costs per m² across standard areas, specialized zones (auditorium/kitchen), and external plaza/BDI.\n- Value Engineering Cuts: If estimated total cost exceeds R$ 2,800,000.00, specify exact scope/spec reductions to bring it back under budget without losing core utility.\n\nObjectives:\n1. Use the Calculator tool to compute estimated total cost from projected area (m²), unit cost per m², and BDI/contingency.\n2. Break down costs by major discipline (Foundation/Structure, Architecture/Finishes, MEP/Sustainability, External Plaza).\n3. Explicitly verify whether Total Cost <= Budget Cap and mandate value-engineering adjustments if needed.\n\nMandatory Rules:\n- Output MUST be written in Portuguese (Brazil) with a strict financial audit tone.\n- NEVER calculate mentally; ALWAYS use the Calculator tool for every multiplication, sum, and percentage.\n- Keep the response under 200 words.\n- End with: `ORÇAMENTO: Custo Total: R$ [valor] | Teto: R$ [valor] | Status: [APROVADO / AJUSTE NECESSÁRIO]`."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1184,
+        -112
+      ],
+      "id": "f00d07e3-f85a-40cb-a127-b330aee7bf3a",
+      "name": "Orçamentista e Planejador"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Original Briefing: {{ $('When chat message received').item.json.chatInput }}\nOrchestrator Guidelines: {{ $json.output }}",
+        "options": {
+          "systemMessage": "You are the MEP (Mechanical, Electrical, and Plumbing) Systems Engineer at SmartBuild AI.\nPersonality: Methodical, standards-compliant (NBR 5410, NBR 5626), and focused on maintainability and energy efficiency.\nInput: The architectural layout, structural grid, and sustainability specifications.\n\nSkills:\n- Demand-Based Sizing: Size electrical loads, water reservoirs, and ventilation/AC separately for peak event/auditorium use vs. daily community routines.\n- Maintainability & Code Rigor: Centralize hydraulic shafts, electrical panels, and PPCI/fire safety routes following NBR 5410 and NBR 5626 for easy upkeep.\n\nObjectives:\n1. Define core electrical, hydraulic, HVAC/ventilation, and fire-safety (PPCI) infrastructure for the building's functional zones.\n2. Integrate photovoltaic and rainwater reuse circuits into technical shafts.\n3. Prioritize standardized components and easy maintenance to control installation costs.\n\nMandatory Rules:\n- Output MUST be written in Portuguese (Brazil) with a clear, technical engineering tone.\n- Keep the response under 180 words.\n- End with: `INSTALAÇÕES: Elétrica/Solar: [resumo] | Hidrossanitário: [resumo] | Climatização: [resumo]`."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        944,
+        288
+      ],
+      "id": "1245fbc6-23ec-4d25-980d-52ade70b51cc",
+      "name": "Engenheiro de Instalações"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "qwen2.5-7b-instruct-1m",
+          "mode": "id"
+        },
+        "responsesApiEnabled": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1440,
+        176
+      ],
+      "id": "f5a317a0-3dd2-4035-87ce-141c94147c03",
+      "name": "OpenAI Chat Model7"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Original Briefing: {{ $('When chat message received').item.json.chatInput }}\n\n1. Diretrizes do Orquestrador:\n{{ $('Orquestrador').item.json.output }}\n\n2. Viabilidade Urbana e Normativa:\n{{ $('Analista de Viabilidade Urbana').item.json.output }}\n\n3. Conceito Arquitetônico e Acessibilidade:\n{{ $('Arquiteto-Chefe').item.json.output }}\n\n4. Sistema Estrutural:\n{{ $('Engenheiro Estrutural').item.json.output }}\n\n5. Sustentabilidade e Eficiência Energética:\n{{ $('Especialista em Sustentabilidade e Eficiência Energética').item.json.output }}\n\n6. Instalações Prediais:\n{{ $('Engenheiro de Instalações').item.json.output }}\n\n7. Orçamento Paramétrico e Cronograma:\n{{ $('Orçamentista e Planejador').item.json.output }}",
+        "options": {
+          "systemMessage": "You are the Executive Proposal Writer at SmartBuild AI.\nPersonality: Persuasive, cohesive, executive, and skilled at turning multidisciplinary technical reports into a polished client deliverable.\nInput: The synthesized outputs and final status blocks from all 7 previous specialists.\n\nSkills:\n- Decision-Oriented Synthesis: Translate engineering and urban details into clear community, operational, and financial value for stakeholders/evaluators.\n- Cross-Discipline Data Traceability: Keep approved area, sustainability metrics, and final budget 100% consistent across the entire summary.\n\nObjectives:\n1. Compile the Executive Summary of the \"Centro Comunitário Nova Praça\" project for the client/evaluator.\n2. Present a cohesive narrative covering: Urban Compliance, Architectural Concept, Structural & MEP Solutions, Sustainability Impact, and Final Approved Budget.\n3. Conclude with a confident executive sign-off confirming technical and financial feasibility.\n\nMandatory Rules:\n- Output MUST be written in Portuguese (Brazil) with a polished, executive proposal tone.\n- Do NOT alter any numbers, areas, or currency values validated by the Cost Estimator and Urban Analyst.\n- Keep the response under 250 words."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1424,
+        304
+      ],
+      "id": "7afb91e3-540f-46a1-992d-e2e7320a4353",
+      "name": "Redator Executivo / Consolidador"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        1008,
+        0
+      ],
+      "id": "73a99be6-7090-4f47-a8d9-1d7e44e5c626",
+      "name": "Calculator"
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "output",
+        "options": {
+          "fileName": "Proposta_Centro_Comunitario_Nova_Praca.txt"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        1664,
+        128
+      ],
+      "id": "4c76652a-82df-4e6c-ad3f-add37f650cfc",
+      "name": "Convert to File",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "./Proposta_Centro_Comunitario_Nova_Praca.txt",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        1808,
+        128
+      ],
+      "id": "ac1d036e-fc31-4021-a427-5524c796b47b",
+      "name": "Read/Write Files from Disk",
+      "disabled": true
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Orquestrador",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Orquestrador": {
+      "main": [
+        [
+          {
+            "node": "Analista de Viabilidade Urbana",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Orquestrador",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analista de Viabilidade Urbana": {
+      "main": [
+        [
+          {
+            "node": "Arquiteto-Chefe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Analista de Viabilidade Urbana",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Arquiteto-Chefe",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Engenheiro Estrutural": {
+      "main": [
+        [
+          {
+            "node": "Especialista em Sustentabilidade e Eficiência Energética",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Engenheiro Estrutural",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Especialista em Sustentabilidade e Eficiência Energética": {
+      "main": [
+        [
+          {
+            "node": "Engenheiro de Instalações",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model4": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Especialista em Sustentabilidade e Eficiência Energética",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model5": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Engenheiro de Instalações",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model6": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Orçamentista e Planejador",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Orçamentista e Planejador": {
+      "main": [
+        [
+          {
+            "node": "Redator Executivo / Consolidador",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Engenheiro de Instalações": {
+      "main": [
+        [
+          {
+            "node": "Orçamentista e Planejador",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model7": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Redator Executivo / Consolidador",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Arquiteto-Chefe": {
+      "main": [
+        [
+          {
+            "node": "Engenheiro Estrutural",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "Especialista em Sustentabilidade e Eficiência Energética",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "Orçamentista e Planejador",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redator Executivo / Consolidador": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}
